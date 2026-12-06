@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0A0E13" />
+<title>Travel 联机盒子</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="brand-txt">
+        <h1>Travel 联机盒子</h1>
+        <p>Java / 基岩 · 点对点直连</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="badge" id="badge"><b></b><span>未启动</span></div>
+      <button class="icon-btn" id="btnSettings" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8.4-2.1.2-1.4-.2-1.4 1.7-1.3-1.4-2.4-2 .8A7 7 0 0 0 16 5.7l-.3-2h-2.8l-.3 2a7 7 0 0 0-1.7 1l-2-.8L7.5 8.4l1.7 1.3-.2 1.4.2 1.4-1.7 1.3 1.4 2.4 2-.8a7 7 0 0 0 1.7 1l.3 2h2.8l.3-2a7 7 0 0 0 1.7-1l2 .8 1.4-2.4-1.7-1.3Z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 设置区 -->
+  <section class="view" id="viewSetup">
+    <div class="seg" id="seg">
+      <button class="on" data-m="host">创建房间</button>
+      <button data-m="join">加入房间</button>
+    </div>
+
+    <div class="pane" id="paneHost">
+      <label class="field">
+        <span class="lbl">Java 版端口</span>
+        <input class="input" id="hostJava" type="number" inputmode="numeric" value="25565" />
+      </label>
+      <label class="field">
+        <span class="lbl">基岩版端口</span>
+        <input class="input" id="hostBedrock" type="number" inputmode="numeric" value="19132" />
+      </label>
+      <div class="field">
+        <span class="lbl">联机版本</span>
+        <div class="chips">
+          <button class="chip on" id="chipJava"><b></b>Java 版</button>
+          <button class="chip on" id="chipBedrock"><b></b>基岩版</button>
+        </div>
+      </div>
+      <label class="field">
+        <span class="lbl">房间名称</span>
+        <input class="input" id="motd" type="text" maxlength="40" placeholder="例如：生存服 · 1.21" />
+      </label>
+      <button class="primary" id="btnHost"><span>创建房间</span><small>生成 6 位房间码</small></button>
+      <p class="tip">先在游戏里「对局域网开放」，再点创建。手机开房需保持游戏在前台或后台运行。</p>
+    </div>
+
+    <div class="pane hide" id="paneJoin">
+      <label class="field">
+        <span class="lbl">房间码<em>向房主索取</em></span>
+        <input class="input code" id="joinCode" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span class="lbl">本地 Java 端口</span>
+        <input class="input" id="joinJava" type="number" inputmode="numeric" value="25565" />
+      </label>
+      <label class="field">
+        <span class="lbl">本地基岩端口</span>
+        <input class="input" id="joinBedrock" type="number" inputmode="numeric" value="19132" />
+      </label>
+      <button class="primary" id="btnJoin"><span>加入房间</span><small>建立 P2P 直连通道</small></button>
+      <div class="hint">
+        <b>连上后怎么进服？</b>
+        <p>基岩版：多人游戏 → 添加服务器 → 地址 <code>127.0.0.1</code>，端口填上面的基岩端口。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 房间中 -->
+  <section class="view hide" id="viewRoom">
+    <div class="card room">
+      <div class="room-top">
+        <div>
+          <span class="lbl">房间码</span>
+          <div class="room-code" id="roomCode">------</div>
+        </div>
+        <div class="room-btns">
+          <button class="ghost" id="btnCopy">复制</button>
+          <button class="danger" id="btnLeave">断开</button>
+        </div>
+      </div>
+      <p class="room-sub" id="roomSub">把房间码发给朋友</p>
+    </div>
+
+    <div class="card addr" id="addrCard">
+      <span class="lbl">游戏里填这个地址</span>
+      <div class="addr-list" id="addrList"></div>
+    </div>
+
+    <div class="card stat">
+      <div class="rtt">
+        <b id="rtt">--</b><span>ms</span>
+        <small>当前延迟</small>
+      </div>
+      <div class="stat-grid">
+        <div><span>上行</span><b id="up">0 B</b></div>
+        <div><span>下行</span><b id="down">0 B</b></div>
+        <div><span>时长</span><b id="elapsed">00:00</b></div>
+        <div><span>连接</span><b id="mode">--</b></div>
+      </div>
+      <canvas id="spark" height="60"></canvas>
+    </div>
+
+    <div class="card players">
+      <div class="players-head"><span>在线玩家</span><span class="muted" id="pcount">0 / 8</span></div>
+      <div id="plist" class="plist"></div>
+    </div>
+  </section>
+
+  <!-- 日志 -->
+  <section class="card logs" id="viewLogs">
+    <div class="logs-head"><span>运行日志</span><button class="ghost tiny" id="btnClear">清空</button></div>
+    <div class="log-list" id="logList"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-mask hide" id="pfMask">
+  <div class="modal">
+    <h3 id="pfTitle">没检测到已开放的世界</h3>
+    <div class="modal-body" id="pfBody"></div>
+    <div class="modal-actions">
+      <button class="ghost small" id="pfStill">仍然创建</button>
+      <button class="primary small" id="pfRetry">重新检测</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-mask hide" id="mask"></div>
+<div class="sheet hide" id="sheet">
+  <div class="sheet-grab"></div>
+  <h3>设置</h3>
+  <label class="field">
+    <span class="lbl">昵称</span>
+    <input class="input" id="nick" type="text" maxlength="16" placeholder="朋友看到的名字" />
+  </label>
+  <label class="field">
+    <span class="lbl">信令服务器<em>只牵线，不传游戏数据</em></span>
+    <input class="input" id="signal" type="text" placeholder="ws://192.168.1.10:65300" autocomplete="off" spellcheck="false" />
+    <p class="tip">手机跨网联机需要一个公网信令服务器（电脑端可用 Docker 一键部署）。同一 WiFi 下填电脑内网地址即可。</p>
+  </label>
+  <button class="primary small" id="btnSave">保存设置</button>
+  <p class="ver" id="ver"></p>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
