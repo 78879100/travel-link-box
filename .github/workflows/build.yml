@@ -16,10 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Prepare icon
+      - name: Generate app icon
         run: node scripts/make-icon.js
-      - name: Restore binary assets
-        run: node scripts/restore-assets.js
       - name: Install deps
         run: npm ci || npm install
       - name: Self test
@@ -42,6 +40,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
       - name: Build APK
         working-directory: android
         run: |
