@@ -11,6 +11,7 @@
     "web": "node bin/mclink.js",
     "server": "node src/server/signal-server.js",
     "test": "node scripts/self-test.js",
+    "icon": "node scripts/make-icon.js",
     "dist:win": "node scripts/build-win.js",
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux"
@@ -71,7 +72,6 @@
       ],
       "category": "Network"
     },
-    "icon": "build/icon.ico",
     "portable": {
       "artifactName": "TravelLinkBox-Portable-${version}-${arch}.${ext}"
     },

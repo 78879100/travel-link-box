@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Prepare icon
+        run: node scripts/make-icon.js
       - name: Restore binary assets
         run: node scripts/restore-assets.js
       - name: Install deps
@@ -40,16 +42,11 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Restore binary assets
-        run: node scripts/restore-assets.js
       - name: Build APK
         working-directory: android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
