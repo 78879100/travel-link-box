@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Travel 联机盒子</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="brand-text">
+        <h1>Travel 联机盒子</h1>
+        <p>Java / 基岩版 · 点对点直连 · 零中转</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="net-badge" id="netBadge">
+        <i></i><span>未启动</span>
+      </div>
+      <button class="ghost-btn" id="btnSettings">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8.4-2.1.2-1.4-.2-1.4 1.7-1.3-1.4-2.4-2 .8A7 7 0 0 0 16 5.7l-.3-2h-2.8l-.3 2a7 7 0 0 0-1.7 1l-2-.8L7.5 8.4l1.7 1.3-.2 1.4.2 1.4-1.7 1.3 1.4 2.4 2-.8a7 7 0 0 0 1.7 1l.3 2h2.8l.3-2a7 7 0 0 0 1.7-1l2 .8 1.4-2.4-1.7-1.3Z" fill="currentColor"/></svg>
+        设置
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 左侧操作区 -->
+    <aside class="panel side">
+      <div class="segmented" id="modeTabs">
+        <button class="seg active" data-mode="host">创建房间</button>
+        <button class="seg" data-mode="join">加入房间</button>
+      </div>
+
+      <!-- 创建房间 -->
+      <div class="tabpane" id="pane-host">
+        <label class="field">
+          <span class="field-label">Java 版端口<em>默认 25565</em></span>
+          <div class="input-row">
+            <input id="hostJavaPort" class="input" type="number" value="25565" min="1" max="65535" />
+            <button class="mini-btn" id="btnScanJava" title="自动识别本机已开放的端口">识别</button>
+          </div>
+        </label>
+        <label class="field">
+          <span class="field-label">基岩版端口<em>默认 19132</em></span>
+          <div class="input-row">
+            <input id="hostBedrockPort" class="input" type="number" value="19132" min="1" max="65535" />
+            <button class="mini-btn" id="btnScanBedrock" title="自动识别基岩版世界端口">识别</button>
+          </div>
+        </label>
+
+        <div class="field">
+          <span class="field-label">联机版本</span>
+          <div class="switch-row">
+            <button class="switch on" id="swJava" data-k="java"><i></i>Java 版</button>
+            <button class="switch on" id="swBedrock" data-k="bedrock"><i></i>基岩版</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">房间名称<em>展示给朋友</em></span>
+          <input id="motd" class="input" type="text" maxlength="40" placeholder="例如：生存服 · 1.21.4" />
+        </div>
+
+        <div class="targets" id="scanResult"></div>
+
+        <div class="preflight-note" id="preflightNote"></div>
+
+        <button class="primary-btn" id="btnHost">
+          <span>创建房间</span>
+          <small>生成 6 位房间码</small>
+        </button>
+      </div>
+
+      <!-- 加入房间 -->
+      <div class="tabpane hidden" id="pane-join">
+        <label class="field">
+          <span class="field-label">房间码<em>向房主索取</em></span>
+          <input id="joinCode" class="input code-input" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span class="field-label">本地 Java 端口<em>游戏里连接这个端口</em></span>
+          <input id="joinJavaPort" class="input" type="number" value="25565" min="1" max="65535" />
+        </label>
+        <label class="field">
+          <span class="field-label">本地基岩端口<em>游戏里连接这个端口</em></span>
+          <input id="joinBedrockPort" class="input" type="number" value="19132" min="1" max="65535" />
+        </label>
+
+        <div class="hint-box">
+          <b>怎么玩？</b>
+          <p>加入后，在游戏里把服务器地址填成 <code>127.0.0.1:端口</code> 即可，不需要公网 IP，也不需要朋友开端口映射。</p>
+        </div>
+
+        <button class="primary-btn" id="btnJoin">
+          <span>加入房间</span>
+          <small>建立 P2P 直连通道</small>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右侧主区 -->
+    <section class="main-area">
+      <!-- 空闲 -->
+      <div class="card hero" id="viewIdle">
+        <div class="hero-art">
+          <div class="block b1"></div><div class="block b2"></div><div class="block b3"></div>
+          <div class="hero-glow"></div>
+        </div>
+        <h2>把服务器的门打开，朋友直接进来</h2>
+        <p class="hero-sub">点对点打洞直连，数据不过中转服务器，延迟就是你家到朋友家的真实延迟。支持 Java 版与基岩版同时开启。</p>
+        <div class="feature-row">
+          <div class="feature"><b>0 跳</b><span>不经过中转服务器</span></div>
+          <div class="feature"><b>8 人</b><span>同房间联机</span></div>
+          <div class="feature"><b>双版本</b><span>Java / 基岩</span></div>
+          <div class="feature"><b>免映射</b><span>不用开路由器</span></div>
+        </div>
+      </div>
+
+      <!-- 房间中 -->
+      <div class="card room hidden" id="viewRoom">
+        <div class="room-head">
+          <div>
+            <div class="room-label" id="roomLabel">房间码</div>
+            <div class="room-code" id="roomCode">------</div>
+          </div>
+          <div class="room-head-right">
+            <button class="ghost-btn" id="btnCopyCode">复制房间码</button>
+            <button class="danger-btn" id="btnLeave">断开</button>
+          </div>
+        </div>
+
+        <div class="addr-grid" id="addrGrid"></div>
+
+        <div class="players-head">
+          <span>在线玩家</span>
+          <span class="muted" id="playerCount">0 / 8</span>
+        </div>
+        <div class="players" id="players"></div>
+      </div>
+
+      <!-- 数据面板 -->
+      <div class="card metrics hidden" id="viewMetrics">
+        <div class="metric-top">
+          <div class="metric-big">
+            <span class="metric-value" id="rttValue">--</span><span class="metric-unit">ms</span>
+            <span class="metric-cap">当前延迟</span>
+          </div>
+          <div class="metric-bars">
+            <div class="metric-item"><span>上行</span><b id="upValue">0 B</b></div>
+            <div class="metric-item"><span>下行</span><b id="downValue">0 B</b></div>
+            <div class="metric-item"><span>时长</span><b id="timeValue">00:00</b></div>
+            <div class="metric-item"><span>连接</span><b id="modeValue">--</b></div>
+          </div>
+        </div>
+        <canvas id="chart" height="92"></canvas>
+        <div class="chart-legend"><span>近 60 秒延迟</span><span id="chartNow">-- ms</span></div>
+      </div>
+
+      <!-- 日志 -->
+      <div class="card logs hidden" id="viewLogs">
+        <div class="logs-head"><span>运行日志</span><button class="mini-btn" id="btnClearLog">清空</button></div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- 开房前预检提示 -->
+  <div class="modal-mask hidden" id="preflightMask">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="preflightTitle">没检测到已开放的世界</h3>
+        <button class="icon-btn" id="btnPreflightClose">✕</button>
+      </div>
+      <div class="modal-body" id="preflightBody"></div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="btnPreflightStill">仍然创建</button>
+        <button class="primary-btn small" id="btnPreflightRetry">重新检测</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- 设置抽屉 -->
+  <div class="drawer-mask hidden" id="drawerMask"></div>
+  <div class="drawer hidden" id="drawer">
+    <div class="drawer-head">
+      <h3>设置</h3>
+      <button class="icon-btn" id="btnCloseDrawer">✕</button>
+    </div>
+    <label class="field">
+      <span class="field-label">你的昵称<em>朋友看到的名字</em></span>
+      <input id="nickname" class="input" type="text" maxlength="16" placeholder="例如：阿豆" />
+    </label>
+    <label class="field">
+      <span class="field-label">信令服务器<em>用于牵线，不传游戏数据</em></span>
+      <input id="signalUrl" class="input" type="text" placeholder="ws://127.0.0.1:65300" />
+      <p class="field-tip">同一局域网可以把这里填成房主的 <code>ws://房主IP:65300</code>；公网联机请填自己部署的服务器地址。</p>
+    </label>
+    <button class="primary-btn small" id="btnSaveSettings">保存设置</button>
+  </div>
+</div>
+<script src="./app.js"></script>
+</body>
+</html>
