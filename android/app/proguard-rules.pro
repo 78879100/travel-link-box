@@ -1,0 +1,3 @@
+-keep class org.webrtc.** { *; }
+-keep class com.mclink.box.** { *; }
+-dontwarn org.webrtc.**
