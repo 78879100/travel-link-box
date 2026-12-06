@@ -11,8 +11,7 @@
     "web": "node bin/mclink.js",
     "server": "node src/server/signal-server.js",
     "test": "node scripts/self-test.js",
-    "icon": "node scripts/make-icon.js",
-    "dist:win": "node scripts/build-win.js",
+    "dist:win": "node scripts/make-icon.js && node scripts/build-win.js",
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux"
   },
