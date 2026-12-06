@@ -1,0 +1,16 @@
+[Unit]
+Description=MCLink Box Signaling Server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/mclink
+Environment=MCLINK_PORT=65300
+Environment=MCLINK_HOST=0.0.0.0
+ExecStart=/usr/bin/node /opt/mclink/src/server/signal-server.js
+Restart=always
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target

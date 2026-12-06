@@ -1,0 +1,80 @@
+{
+  "name": "mclink-box",
+  "version": "1.0.2",
+  "description": "Travel 联机盒子（Travel Link Box）—— 我的世界 Java / 基岩版 P2P 零中转联机工具",
+  "main": "electron/main.js",
+  "author": "MCLink",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "web": "node bin/mclink.js",
+    "server": "node src/server/signal-server.js",
+    "test": "node scripts/self-test.js",
+    "dist:win": "node scripts/build-win.js",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "node-datachannel": "^0.27.0",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.mclink.box",
+    "productName": "Travel联机盒子",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "bin/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Travel联机盒子",
+      "artifactName": "TravelLinkBox-Setup-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.utilities"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Network"
+    },
+    "icon": "build/icon.ico",
+    "portable": {
+      "artifactName": "TravelLinkBox-Portable-${version}-${arch}.${ext}"
+    },
+    "npmRebuild": false
+  }
+}

@@ -1,0 +1,13 @@
+services:
+  mclink-signal:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: mclink-signal
+    restart: unless-stopped
+    ports:
+      # 宿主端口:容器端口，云服务器安全组需放行 65300/tcp
+      - "65300:65300"
+    environment:
+      - MCLINK_PORT=65300
+      - MCLINK_MAX_PEERS=8

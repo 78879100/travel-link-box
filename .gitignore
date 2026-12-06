@@ -1,0 +1,10 @@
+node_modules/
+dist/
+android/.gradle/
+android/app/build/
+android/local.properties
+android/keystore/*.jks
+build/icon-src.png
+build/.cache-win-rtc/
+android/app/libs/*.aar
+*.log
